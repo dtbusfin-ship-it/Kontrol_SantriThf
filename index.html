@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+  <title>Kontrol Santri - Dayah Terpadu Bustanul Arifin 2</title>
+
+  <!-- PWA Metadata & Manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kontrol Santri">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#032e22">
+
+  <!-- Library jsPDF untuk Konversi PDF Otomatis -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #032e22;
+      --bg-dark: #011f17;
+      --card-bg: #074735;
+      --gold: #f39c12;
+      --gold-light: #f1c40f;
+      --gold-border: #d4af37;
+      --text-light: #ffffff;
+      --text-muted: #a7f3d0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --info: #3498db;
+      --drive-blue: #1a73e8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, var(--bg-dark), var(--bg-main));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s;
+    }
+
+    .logo-box {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px solid var(--gold-border);
+      box-shadow: 0 0 25px rgba(243, 156, 18, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--bg-dark);
+      animation: pulseLogo 2s infinite ease-in-out;
+    }
+
+    .logo-box img, .logo-box svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(243, 156, 18, 0.3); }
+      50% { transform: scale(1.06); box-shadow: 0 0 35px rgba(243, 156, 18, 0.6); }
+    }
+
+    .splash-title {
+      margin-top: 20px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 1.5px;
+      text-align: center;
+    }
+
+    .splash-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      padding: 20px;
+      max-width: 700px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      margin-bottom: 16px;
+    }
+
+    /* Form Inputs & Buttons */
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text-light);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--gold);
+    }
+
+    select.form-control option {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: linear-gradient(135deg, var(--gold), #d35400);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text-light);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-drive {
+      background: linear-gradient(135deg, #1a73e8, #0d47a1);
+      color: #fff;
+      margin-top: 8px;
+    }
+
+    .btn-install {
+      background: linear-gradient(135deg, #27ae60, #2ecc71);
+      color: #fff;
+      margin-bottom: 12px;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12px;
+      width: auto;
+      border-radius: 6px;
+    }
+
+    /* Mode Selection Cards */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 15px;
+    }
+
+    .mode-card {
+      background: var(--card-bg);
+      border: 2px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 20px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-card:hover, .mode-card:active {
+      border-color: var(--gold);
+      background: rgba(7, 71, 53, 0.9);
+      transform: translateY(-2px);
+    }
+
+    .mode-icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .mode-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    /* Header Bar */
+    header {
+      background: var(--bg-dark);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--gold);
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    .header-logo img, .header-logo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .header-text h2 {
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-dark);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      padding: 12px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: none;
+      background: none;
+      white-space: nowrap;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+    }
+
+    .nav-tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+      background: rgba(243, 156, 18, 0.08);
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .sub-tabs::-webkit-scrollbar { display: none; }
+
+    .sub-tab {
+      flex: 1;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .sub-tab.active {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+    }
+
+    /* Table Styles */
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.4);
+      color: var(--gold);
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    tr:nth-child(even) {
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    /* Attendance Buttons */
+    .att-buttons {
+      display: flex;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .att-btn {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .att-btn.H.active { background: var(--success); color: #fff; border-color: var(--success); }
+    .att-btn.I.active { background: var(--info); color: #fff; border-color: var(--info); }
+    .att-btn.S.active { background: var(--gold); color: #000; border-color: var(--gold); }
+    .att-btn.A.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Modal Panduan Instalasi */
+    #installModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 400px;
+      width: 100%;
+      text-align: left;
+    }
+    .modal-content h3 { color: var(--gold); margin-bottom: 10px; font-size: 16px; }
+    .modal-content p { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.4; }
+
+    /* Print / PDF Layout Styles (Landscape) */
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 10mm;
+      }
+    }
+
+    #printArea {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      width: 1120px; /* Diperlebar agar optimal dalam format landscape */
+      color: #000 !important;
+      background: #fff !important;
+      padding: 25px;
+      font-family: 'Times New Roman', Times, serif !important;
+    }
+    .print-page {
+      width: 100%;
+      background: #fff;
+      page-break-after: always;
+      margin-bottom: 40px;
+    }
+    .print-page:last-child {
+      page-break-after: avoid;
+      margin-bottom: 0;
+    }
+    .print-header {
+      text-align: center;
+      border-bottom: 3px double #000;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .print-header h1 {
+      font-size: 20px;
+      font-weight: bold;
+      margin: 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .print-header h2 {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 4px 0;
+    }
+    .print-header p {
+      font-size: 12px;
+      margin: 2px 0;
+      color: #333;
+    }
+    .print-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 15px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #000 !important;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: #000 !important;
+    }
+    .print-table th {
+      background-color: #f2f2f2 !important;
+      text-align: center;
+      font-weight: bold;
+    }
+    .print-footer {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 30px;
+    }
+    .signature-box {
+      text-align: center;
+      font-size: 13px;
+    }
+    .signature-space {
+      height: 60px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SVG Fallback Emblem Logo -->
+  <template id="svgLogoTemplate">
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="50" cy="50" r="48" fill="#011f17" stroke="#f39c12" stroke-width="3"/>
+      <path d="M 50 18 Q 62 30 62 42 L 38 42 Q 38 30 50 18 Z" fill="#2ecc71" stroke="#f39c12" stroke-width="1.5"/>
+      <path d="M 25 58 L 50 48 L 75 58 L 50 68 Z" fill="#f39c12"/>
+      <path d="M 30 68 L 50 78 L 70 68" stroke="#ffffff" stroke-width="2" fill="none"/>
+      <circle cx="50" cy="14" r="2.5" fill="#f39c12"/>
+    </svg>
+  </template>
+
+  <!-- 1. SPLASH SCREEN -->
+  <div id="splashScreen">
+    <div class="logo-box" id="splashLogoContainer"></div>
+    <div class="splash-title">KONTROL SANTRI</div>
+    <div class="splash-subtitle">Dayah Terpadu Bustanul Arifin 2</div>
+  </div>
+
+  <!-- 2. LOGIN SCREEN -->
+  <div id="loginScreen" class="screen">
+    <div style="text-align: center; margin: 30px 0 20px;">
+      <div class="logo-box" id="loginLogoContainer" style="margin: 0 auto 12px; width: 90px; height: 90px;"></div>
+      <h2 style="color: var(--gold); font-size: 20px;">KONTROL SANTRI</h2>
+      <p style="font-size: 12px; color: var(--text-muted);">Sistem Absensi & Evaluasi Akademik</p>
+    </div>
+
+    <div class="card">
+      <button id="installAppBtn" class="btn btn-install" style="display:none;" onclick="triggerInstallPrompt()">📲 Pasang Aplikasi ke Layar Utama</button>
+      <div class="form-group">
+        <label for="waliKelasInput">Nama Wali Kelas / Ustadz / Pengajar:</label>
+        <input type="text" id="waliKelasInput" class="form-control" placeholder="Contoh: Ust. Ahmad Fauzi, S.Pd.I">
+      </div>
+      <button class="btn" onclick="loginWaliKelas()">Masuk Aplikasi ➔</button>
+    </div>
+  </div>
+
+  <!-- 3. MODE SELECTION SCREEN -->
+  <div id="modeSelectScreen" class="screen">
+    <div style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="color: var(--gold); font-size: 18px;" id="welcomeUserText">Pilih Mode</h3>
+        <p style="font-size: 12px; color: var(--text-muted);">Silakan pilih unit kegiatan</p>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Ganti Nama</button>
+    </div>
+
+    <button id="installAppBtnMode" class="btn btn-install" style="display:none; margin-bottom: 14px;" onclick="triggerInstallPrompt()">📲 Pasang Aplikasi ke Layar Utama</button>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="selectMode('marhalah')">
+        <span class="mode-icon">🕌</span>
+        <div class="mode-title">MARHALAH</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Absensi Dayah (5 Sesi) & Rekap PDF Gabungan</div>
+      </div>
+
+      <div class="mode-card" onclick="selectMode('sekolah')">
+        <span class="mode-icon">🏫</span>
+        <div class="mode-title">SEKOLAH</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Absensi & Rekap PDF per Kelas/Pelajaran</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. MAIN DASHBOARD SCREEN -->
+  <div id="mainDashboardScreen" class="screen" style="padding: 0; max-width: 100%;">
+    <header>
+      <div class="header-info">
+        <div class="header-logo" id="headerLogoContainer"></div>
+        <div class="header-text">
+          <h2 id="headerModeTitle">KONTROL SANTRI</h2>
+          <p id="headerWaliName">Pengajar: -</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button class="btn btn-secondary btn-sm" onclick="showInstallGuide()" title="Instal Aplikasi">📲 Pasang</button>
+        <button class="btn btn-secondary btn-sm" onclick="toggleFullscreen()" title="Full Screen">⛶</button>
+        <button class="btn btn-secondary btn-sm" onclick="showModeSelection()">Mode</button>
+      </div>
+    </header>
+
+    <div id="navTabsContainer" class="nav-tabs"></div>
+
+    <div style="padding: 16px; flex: 1; max-width: 750px; margin: 0 auto; width: 100%;">
+      
+      <!-- MARHALAH: ABSENSI -->
+      <div id="viewMarhalahAbsensi" class="tab-content" style="display:none;">
+        <div class="sub-tabs">
+          <button class="sub-tab active" onclick="switchMarhalahSession('shubuh', this)">Halaqoh Shubuh</button>
+          <button class="sub-tab" onclick="switchMarhalahSession('pagi', this)">Ngaji Pagi</button>
+          <button class="sub-tab" onclick="switchMarhalahSession('siang', this)">Ngaji Siang</button>
+          <button class="sub-tab" onclick="switchMarhalahSession('maghrib', this)">Bakda Maghrib</button>
+          <button class="sub-tab" onclick="switchMarhalahSession('isya', this)">Bakda Isya</button>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+            <span style="font-weight: bold; color: var(--gold);" id="currentSessionTitle">Halaqoh Shubuh</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <input type="date" id="marhalahAttDate" class="form-control" style="width: auto; padding: 4px 8px; font-size: 12px;" onchange="loadMarhalahAttendance()">
+              <button class="btn btn-success btn-sm" onclick="markAllMarhalah('H')" title="Hadir Semua">✔ Hadir Semua</button>
+            </div>
+          </div>
+          
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Santri</th>
+                  <th style="text-align: right;">Kehadiran (H / I / S / A)</th>
+                </tr>
+              </thead>
+              <tbody id="marhalahAttTableBody"></tbody>
+            </table>
+          </div>
+          
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+            <button class="btn" onclick="saveMarhalahAttendance()">💾 Simpan Absensi Sesi Ini</button>
+            <button class="btn btn-success btn-sm" onclick="printCurrentSessionPDF('marhalah')">📄 Cetak PDF / Print Sesi Ini</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARHALAH: HAFALAN QUR'AN -->
+      <div id="viewHafalan" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 6px; font-size: 15px;">Setoran Hafalan Al-Qur'an (Per Halaman)</h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Catat nomor halaman Al-Qur'an (1 - 604) yang disetorkan santri beserta predikat/keterangannya.</p>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Santri</th>
+                  <th style="width: 120px;">Halaman Qur'an</th>
+                  <th style="width: 120px;">Predikat</th>
+                  <th style="width: 110px;">Tanggal</th>
+                </tr>
+              </thead>
+              <tbody id="hafalanTableBody"></tbody>
+            </table>
+          </div>
+          <button class="btn" style="margin-top: 15px;" onclick="saveHafalanData()">💾 Simpan Data Hafalan Qur'an</button>
+        </div>
+      </div>
+
+      <!-- MARHALAH: UTS -->
+      <div id="viewUTS" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 12px; font-size: 15px;">Nilai UTS Santri</h3>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Santri</th>
+                  <th style="width: 110px;">Nilai (0-100)</th>
+                </tr>
+              </thead>
+              <tbody id="utsTableBody"></tbody>
+            </table>
+          </div>
+          <button class="btn" style="margin-top: 15px;" onclick="saveUTSData()">💾 Simpan Nilai UTS</button>
+        </div>
+      </div>
+
+      <!-- MARHALAH: KELOLA SANTRI -->
+      <div id="viewKelolaSantriMarhalah" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 12px; font-size: 15px;">Tambah Santri Baru (Marhalah)</h3>
+          <div style="display: flex; gap: 8px; margin-bottom: 15px;">
+            <input type="text" id="newSantriNameMarhalah" class="form-control" placeholder="Nama Lengkap Santri">
+            <button class="btn btn-sm" style="width: 90px;" onclick="addSantriMarhalah()">Tambah</button>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 40px;">No</th>
+                  <th>Nama Santri</th>
+                  <th style="width: 60px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="santriListMarhalahBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MARHALAH: REKAP -->
+      <div id="viewRekapMarhalah" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 12px; font-size: 15px;">Rekap Bulanan (Gabungan Semua Sesi Ngaji)</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+            <div style="display: flex; gap: 8px;">
+              <input type="month" id="rekapMonthMarhalah" class="form-control" onchange="renderMarhalahRekap()">
+              <button class="btn btn-sm btn-secondary" style="width: 140px;" onclick="renderMarhalahRekap()">🔄 Perbarui</button>
+            </div>
+          </div>
+
+          <div id="rekapMarhalahResult"></div>
+          
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+            <button class="btn btn-success" onclick="printRekapMarhalahPDF()">📄 Cetak PDF (Gabungan 5 Sesi)</button>
+            <button class="btn btn-drive" onclick="uploadPDFToGoogleDrive('marhalah')">☁️ Kirim ke Google Drive sebagai PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKOLAH: ABSENSI -->
+      <div id="viewSekolahAbsensi" class="tab-content" style="display:none;">
+        <div class="card">
+          <div class="form-group">
+            <label>Pilih Kelas & Mata Pelajaran:</label>
+            <div style="display: flex; gap: 8px;">
+              <select id="sekolahKelasSelect" class="form-control" onchange="loadSekolahAttendance()"></select>
+              <select id="sekolahMapelSelect" class="form-control" onchange="loadSekolahAttendance()"></select>
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+            <span style="font-weight: bold; color: var(--gold);">Kehadiran Siswa</span>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <input type="date" id="sekolahAttDate" class="form-control" style="width: auto; padding: 4px 8px; font-size: 12px;" onchange="loadSekolahAttendance()">
+              <button class="btn btn-success btn-sm" onclick="markAllSekolah('H')" title="Hadir Semua">✔ Hadir Semua</button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama Santri / Siswa</th>
+                  <th style="text-align: right;">Kehadiran (H / I / S / A)</th>
+                </tr>
+              </thead>
+              <tbody id="sekolahAttTableBody"></tbody>
+            </table>
+          </div>
+          
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+            <button class="btn" onclick="saveSekolahAttendance()">💾 Simpan Absensi Kelas Ini</button>
+            <button class="btn btn-success btn-sm" onclick="printCurrentSessionPDF('sekolah')">📄 Cetak PDF / Print Absensi Hari Ini</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKOLAH: KELOLA KELAS & SANTRI -->
+      <div id="viewSekolahKelola" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 10px; font-size: 15px;">Kelola Kelas & Mata Pelajaran</h3>
+          
+          <div class="form-group">
+            <label>Tambah Kelas:</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="newKelasInput" class="form-control" placeholder="Contoh: Kelas 7A">
+              <button class="btn btn-sm" style="width: 80px;" onclick="addKelasSekolah()">Tambah</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tambah Mata Pelajaran:</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="newMapelInput" class="form-control" placeholder="Contoh: Fiqih / Nahwu">
+              <button class="btn btn-sm" style="width: 80px;" onclick="addMapelSekolah()">Tambah</button>
+            </div>
+          </div>
+
+          <hr style="border-color: rgba(255,255,255,0.1); margin: 15px 0;">
+
+          <h3 style="color: var(--gold); margin-bottom: 10px; font-size: 15px;">Tambah Siswa per Kelas</h3>
+          <div class="form-group">
+            <label>Pilih Kelas Target:</label>
+            <select id="targetKelasSantri" class="form-control" onchange="renderSantriSekolahList()"></select>
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <input type="text" id="newSantriNameSekolah" class="form-control" placeholder="Nama Lengkap Siswa">
+            <button class="btn btn-sm" style="width: 80px;" onclick="addSantriSekolah()">Tambah</button>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 40px;">No</th>
+                  <th>Nama Siswa</th>
+                  <th style="width: 60px;">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="santriListSekolahBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEKOLAH: REKAP -->
+      <div id="viewRekapSekolah" class="tab-content" style="display:none;">
+        <div class="card">
+          <h3 style="color: var(--gold); margin-bottom: 12px; font-size: 15px;">Rekap Absensi Sekolah Per Kelas & Pelajaran</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px;">
+            <div style="display: flex; gap: 8px;">
+              <select id="rekapSekolahKelas" class="form-control" onchange="renderSekolahRekap()"></select>
+              <select id="rekapSekolahMapel" class="form-control" onchange="renderSekolahRekap()"></select>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <input type="month" id="rekapMonthSekolah" class="form-control" onchange="renderSekolahRekap()">
+              <button class="btn btn-sm btn-secondary" onclick="renderSekolahRekap()">🔄 Perbarui</button>
+            </div>
+          </div>
+
+          <div id="rekapSekolahResult"></div>
+          
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 15px;">
+            <button class="btn btn-success" onclick="printRekapSekolahPDF()">📄 Cetak PDF / Print Rekap Bulanan</button>
+            <button class="btn btn-drive" onclick="uploadPDFToGoogleDrive('sekolah')">☁️ Kirim ke Google Drive sebagai PDF</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN INSTALASI / INSTALL PROMPT -->
+  <div id="installModal">
+    <div class="modal-content">
+      <h3>Cara Pasang ke Layar Utama</h3>
+      <p id="installModalDesc">Aplikasi ini mendukung mode PWA. Anda dapat menambahkannya ke Layar Utama perangkat Anda agar dapat dibuka layaknya aplikasi asli.</p>
+      <div id="installInstructions" style="font-size: 12px; color: var(--text-light); margin-bottom: 15px;"></div>
+      <div style="display: flex; gap: 8px;">
+        <button id="modalActionBtn" class="btn btn-sm" style="flex: 1; display:none;" onclick="executeInstall()">Install Sekarang</button>
+        <button class="btn btn-sm btn-secondary" style="flex: 1;" onclick="closeInstallGuide()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT CONTAINER -->
+  <div id="printArea"></div>
+
+  <script>
+    // State App
+    let appData = {
+      waliKelas: '',
+      currentMode: 'marhalah',
+      marhalahSantri: ['Ahmad Fauzi', 'Muhammad Rizki', 'Siti Fatimah', 'Umar Faruq'],
+      marhalahAttendance: {},
+      hafalanData: {},
+      utsData: {},
+      sekolahKelas: ['Kelas 7A', 'Kelas 8A'],
+      sekolahMapel: ['Fiqih', 'Nahwu', 'Akhlak', 'Quran Hadits'],
+      sekolahSantri: {
+        'Kelas 7A': ['Ali Imran', 'Bambang Subagyo', 'Siti Aminah'],
+        'Kelas 8A': ['Dewi Sartika', 'Eko Prasetyo', 'Zainab binti Ali']
+      },
+      sekolahAttendance: {}
+    };
+
+    let activeMarhalahSession = 'shubuh';
+    let deferredPrompt = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorage();
+      renderLogos();
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.querySelectorAll('#installAppBtn, #installAppBtnMode').forEach(el => el.style.display = 'inline-flex');
+      });
+
+      const today = new Date().toISOString().split('T')[0];
+      const monthCur = today.substring(0, 7);
+      document.getElementById('marhalahAttDate').value = today;
+      document.getElementById('sekolahAttDate').value = today;
+      document.getElementById('rekapMonthMarhalah').value = monthCur;
+      document.getElementById('rekapMonthSekolah').value = monthCur;
+
+      setTimeout(() => {
+        const splash = document.getElementById('splashScreen');
+        splash.style.opacity = '0';
+        setTimeout(() => {
+          splash.style.display = 'none';
+          checkInitialScreen();
+        }, 600);
+      }, 1500);
+    });
+
+    (function injectManifest() {
+      const manifestData = {
+        "name": "Kontrol Santri Dayah Bustanul Arifin 2",
+        "short_name": "Kontrol Santri",
+        "start_url": "./",
+        "display": "standalone",
+        "background_color": "#032e22",
+        "theme_color": "#032e22",
+        "icons": [
+          {
+            "src": "logo.jpg",
+            "sizes": "192x192 512x512",
+            "type": "image/jpeg"
+          }
+        ]
+      };
+      const stringBlob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+      const manifestURL = URL.createObjectURL(stringBlob);
+      document.querySelector('link[rel="manifest"]').setAttribute('href', manifestURL);
+    })();
+
+    function showInstallGuide() {
+      const modal = document.getElementById('installModal');
+      const desc = document.getElementById('installInstructions');
+      const actionBtn = document.getElementById('modalActionBtn');
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+      if (deferredPrompt) {
+        actionBtn.style.display = 'inline-block';
+        desc.innerHTML = 'Perangkat Anda mendukung instalasi cepat. Klik tombol di bawah untuk memasang aplikasi ke Layar Utama.';
+      } else if (isIOS) {
+        actionBtn.style.display = 'none';
+        desc.innerHTML = '<b>Pengguna iOS (Safari):</b><br>1. Ketuk ikon <b>Share (Bagikan)</b> di bagian bawah browser.<br>2. Gulir ke bawah lalu pilih <b>"Add to Home Screen" (Tambahkan ke Layar Utama)</b>.';
+      } else {
+        actionBtn.style.display = 'none';
+        desc.innerHTML = '<b>Pengguna Android / Desktop (Chrome/Edge):</b><br>Ketuk ikon menu titik tiga (⋮) di pojok kanan atas browser, lalu pilih <b>"Instal Aplikasi"</b> atau <b>"Tambahkan ke Layar Utama"</b>.';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeInstallGuide() {
+      document.getElementById('installModal').style.display = 'none';
+    }
+
+    async function triggerInstallPrompt() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          document.querySelectorAll('#installAppBtn, #installAppBtnMode').forEach(el => el.style.display = 'none');
+        }
+        deferredPrompt = null;
+      } else {
+        showInstallGuide();
+      }
+    }
+
+    function executeInstall() {
+      closeInstallGuide();
+      triggerInstallPrompt();
+    }
+
+    function renderLogos() {
+      const containers = ['splashLogoContainer', 'loginLogoContainer', 'headerLogoContainer'];
+      const imgPath = 'logo.jpg';
+
+      containers.forEach(id => {
+        const container = document.getElementById(id);
+        container.innerHTML = '';
+        const img = new Image();
+        img.src = imgPath;
+        img.onload = () => container.appendChild(img);
+        img.onerror = () => {
+          const template = document.getElementById('svgLogoTemplate');
+          container.appendChild(template.content.cloneNode(true));
+        };
+      });
+    }
+
+    function loadStorage() {
+      const saved = localStorage.getItem('kontrol_santri_db_v3');
+      if (saved) {
+        try { Object.assign(appData, JSON.parse(saved)); } catch(e){}
+      }
+    }
+
+    function saveStorage() {
+      localStorage.setItem('kontrol_santri_db_v3', JSON.stringify(appData));
+    }
+
+    function checkInitialScreen() {
+      hideAllScreens();
+      if (!appData.waliKelas) {
+        document.getElementById('loginScreen').classList.add('active');
+      } else {
+        showModeSelection();
+      }
+    }
+
+    function hideAllScreens() {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    }
+
+    function loginWaliKelas() {
+      const val = document.getElementById('waliKelasInput').value.trim();
+      if (!val) return alert('Silakan masukkan nama Wali Kelas / Ustadz terlebih dahulu.');
+      appData.waliKelas = val;
+      saveStorage();
+      showModeSelection();
+    }
+
+    function logout() {
+      if (confirm('Ubah nama pengajar / wali kelas?')) {
+        appData.waliKelas = '';
+        saveStorage();
+        document.getElementById('waliKelasInput').value = '';
+        checkInitialScreen();
+      }
+    }
+
+    function showModeSelection() {
+      hideAllScreens();
+      document.getElementById('welcomeUserText').innerText = `Assalamu'alaikum, ${appData.waliKelas}`;
+      document.getElementById('modeSelectScreen').classList.add('active');
+    }
+
+    function selectMode(mode) {
+      appData.currentMode = mode;
+      saveStorage();
+      hideAllScreens();
+      document.getElementById('mainDashboardScreen').classList.add('active');
+      document.getElementById('headerWaliName').innerText = `Pengajar: ${appData.waliKelas}`;
+
+      if (mode === 'marhalah') {
+        document.getElementById('headerModeTitle').innerText = 'MARHALAH (DAYAH)';
+        setupMarhalahUI();
+      } else {
+        document.getElementById('headerModeTitle').innerText = 'SEKOLAH';
+        setupSekolahUI();
+      }
+    }
+
+    /* --- MARHALAH (DAYAH) LOGIC --- */
+    function setupMarhalahUI() {
+      const nav = document.getElementById('navTabsContainer');
+      nav.innerHTML = `
+        <button class="nav-tab active" onclick="switchTab('viewMarhalahAbsensi', this)">Absensi</button>
+        <button class="nav-tab" onclick="switchTab('viewHafalan', this)">Hafalan Qur'an</button>
+        <button class="nav-tab" onclick="switchTab('viewUTS', this)">Nilai UTS</button>
+        <button class="nav-tab" onclick="switchTab('viewKelolaSantriMarhalah', this)">Kelola Santri</button>
+        <button class="nav-tab" onclick="switchTab('viewRekapMarhalah', this)">Rekap & Cetak PDF</button>
+      `;
+      switchTab('viewMarhalahAbsensi', nav.children[0]);
+      loadMarhalahAttendance();
+      loadHafalanData();
+      loadUTSData();
+      renderSantriMarhalahList();
+      renderMarhalahRekap();
+    }
+
+    function switchMarhalahSession(session, btn) {
+      activeMarhalahSession = session;
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      const titles = {
+        shubuh: 'Halaqoh Shubuh',
+        pagi: 'Ngaji Pagi',
+        siang: 'Ngaji Siang',
+        maghrib: 'Ngaji Bakda Maghrib',
+        isya: 'Ngaji Bakda Isya'
+      };
+      document.getElementById('currentSessionTitle').innerText = titles[session];
+      loadMarhalahAttendance();
+    }
+
+    function loadMarhalahAttendance() {
+      const date = document.getElementById('marhalahAttDate').value;
+      const key = `${date}_${activeMarhalahSession}`;
+      const saved = appData.marhalahAttendance[key] || {};
+      const tbody = document.getElementById('marhalahAttTableBody');
+      tbody.innerHTML = '';
+
+      if (appData.marhalahSantri.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:var(--text-muted);">Belum ada data santri.</td></tr>`;
+        return;
+      }
+
+      appData.marhalahSantri.forEach((santri) => {
+        const val = saved[santri] || 'H';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${santri}</td>
+          <td style="text-align: right;">
+            <div class="att-buttons">
+              <button class="att-btn H ${val==='H'?'active':''}" onclick="setAttStatus(this, 'H')">H</button>
+              <button class="att-btn I ${val==='I'?'active':''}" onclick="setAttStatus(this, 'I')">I</button>
+              <button class="att-btn S ${val==='S'?'active':''}" onclick="setAttStatus(this, 'S')">S</button>
+              <button class="att-btn A ${val==='A'?'active':''}" onclick="setAttStatus(this, 'A')">A</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setAttStatus(btn, status) {
+      btn.parentElement.querySelectorAll('.att-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function markAllMarhalah(status) {
+      document.querySelectorAll('#marhalahAttTableBody tr').forEach(tr => {
+        const buttons = tr.querySelectorAll('.att-btn');
+        buttons.forEach(b => {
+          if (b.classList.contains(status)) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+      });
+    }
+
+    function saveMarhalahAttendance() {
+      const date = document.getElementById('marhalahAttDate').value;
+      const key = `${date}_${activeMarhalahSession}`;
+      const record = {};
+
+      document.querySelectorAll('#marhalahAttTableBody tr').forEach(tr => {
+        const name = tr.cells[0]?.innerText;
+        if (name) {
+          const act = tr.querySelector('.att-btn.active');
+          record[name] = act ? act.innerText : 'H';
+        }
+      });
+
+      appData.marhalahAttendance[key] = record;
+      saveStorage();
+      alert('Absensi Marhalah Berhasil Disimpan!');
+      renderMarhalahRekap();
+    }
+
+    function loadHafalanData() {
+      const tbody = document.getElementById('hafalanTableBody');
+      tbody.innerHTML = '';
+      appData.marhalahSantri.forEach((santri) => {
+        const item = appData.hafalanData[santri] || { halaman: '', predikat: 'Lancar', date: new Date().toISOString().split('T')[0] };
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${santri}</td>
+          <td><input type="number" min="1" max="604" class="form-control hafalan-hal" value="${item.halaman}" placeholder="Halaman"></td>
+          <td>
+            <select class="form-control hafalan-pred">
+              <option value="Lancar" ${item.predikat==='Lancar'?'selected':''}>Lancar</option>
+              <option value="Kurang Lancar" ${item.predikat==='Kurang Lancar'?'selected':''}>Kurang Lancar</option>
+              <option value="Mengulang" ${item.predikat==='Mengulang'?'selected':''}>Mengulang</option>
+            </select>
+          </td>
+          <td><input type="date" class="form-control hafalan-date" value="${item.date}"></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function saveHafalanData() {
+      document.querySelectorAll('#hafalanTableBody tr').forEach(tr => {
+        const name = tr.cells[0].innerText;
+        const halaman = tr.querySelector('.hafalan-hal').value;
+        const predikat = tr.querySelector('.hafalan-pred').value;
+        const date = tr.querySelector('.hafalan-date').value;
+        appData.hafalanData[name] = { halaman, predikat, date };
+      });
+      saveStorage();
+      alert('Data Hafalan Qur\'an Berhasil Disimpan!');
+    }
+
+    function loadUTSData() {
+      const tbody = document.getElementById('utsTableBody');
+      tbody.innerHTML = '';
+      appData.marhalahSantri.forEach((santri) => {
+        const val = appData.utsData[santri] !== undefined ? appData.utsData[santri] : '';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${santri}</td>
+          <td><input type="number" min="0" max="100" class="form-control uts-val" value="${val}" placeholder="0-100"></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function saveUTSData() {
+      document.querySelectorAll('#utsTableBody tr').forEach(tr => {
+        const name = tr.cells[0].innerText;
+        const val = tr.querySelector('.uts-val').value;
+        appData.utsData[name] = val;
+      });
+      saveStorage();
+      alert('Nilai UTS Berhasil Disimpan!');
+    }
+
+    function renderSantriMarhalahList() {
+      const tbody = document.getElementById('santriListMarhalahBody');
+      tbody.innerHTML = '';
+      appData.marhalahSantri.forEach((santri, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${santri}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeSantriMarhalah(${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addSantriMarhalah() {
+      const inp = document.getElementById('newSantriNameMarhalah');
+      const val = inp.value.trim();
+      if (!val) return;
+      appData.marhalahSantri.push(val);
+      saveStorage();
+      inp.value = '';
+      renderSantriMarhalahList();
+      loadMarhalahAttendance();
+      loadHafalanData();
+      loadUTSData();
+    }
+
+    function removeSantriMarhalah(idx) {
+      if (confirm('Hapus santri dari daftar Marhalah?')) {
+        appData.marhalahSantri.splice(idx, 1);
+        saveStorage();
+        renderSantriMarhalahList();
+        loadMarhalahAttendance();
+      }
+    }
+
+    function renderMarhalahRekap() {
+      const month = document.getElementById('rekapMonthMarhalah').value;
+      if (!month) return;
+
+      const sessions = [
+        { key: 'shubuh', title: 'Halaqoh Shubuh' },
+        { key: 'pagi', title: 'Ngaji Pagi' },
+        { key: 'siang', title: 'Ngaji Siang' },
+        { key: 'maghrib', title: 'Ngaji Bakda Maghrib' },
+        { key: 'isya', title: 'Ngaji Bakda Isya' }
+      ];
+
+      let containerHtml = '';
+      sessions.forEach(sess => {
+        containerHtml += `<div style="margin-bottom: 20px;">
+          <h4 style="color: var(--gold); font-size: 14px; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.2); padding-bottom: 4px;">📅 ${sess.title}</h4>
+          <table style="width:100%;">
+            <thead>
+              <tr>
+                <th style="width: 35px; text-align:center;">No</th>
+                <th>Nama Santri</th>
+                <th style="text-align:center; color:var(--success);">H</th>
+                <th style="text-align:center; color:var(--info);">I</th>
+                <th style="text-align:center; color:var(--gold);">S</th>
+                <th style="text-align:center; color:var(--danger);">A</th>
+                <th style="text-align:center;">Total</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+        appData.marhalahSantri.forEach((santri, idx) => {
+          let h=0, i=0, s=0, a=0;
+          Object.keys(appData.marhalahAttendance).forEach(k => {
+            if (k.startsWith(month) && k.endsWith(`_${sess.key}`)) {
+              const status = appData.marhalahAttendance[k][santri];
+              if (status === 'H') h++;
+              else if (status === 'I') i++;
+              else if (status === 'S') s++;
+              else if (status === 'A') a++;
+            }
+          });
+          const total = h + i + s + a;
+
+          containerHtml += `<tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${santri}</td>
+            <td style="text-align:center; font-weight:bold;">${h}</td>
+            <td style="text-align:center;">${i}</td>
+            <td style="text-align:center;">${s}</td>
+            <td style="text-align:center;">${a}</td>
+            <td style="text-align:center; font-weight:bold;">${total}</td>
+          </tr>`;
+        });
+
+        containerHtml += `</tbody></table></div>`;
+      });
+
+      document.getElementById('rekapMarhalahResult').innerHTML = containerHtml;
+    }
+
+    function generatePrintContentMarhalahAll() {
+      const month = document.getElementById('rekapMonthMarhalah').value;
+      const [year, mNum] = month.split('-');
+      const monthNamesIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const monthNameStr = monthNamesIndo[parseInt(mNum, 10) - 1] + ' ' + year;
+      const now = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const sessions = [
+        { key: 'shubuh', title: 'Halaqoh Shubuh' },
+        { key: 'pagi', title: 'Ngaji Pagi' },
+        { key: 'siang', title: 'Ngaji Siang' },
+        { key: 'maghrib', title: 'Ngaji Bakda Maghrib' },
+        { key: 'isya', title: 'Ngaji Bakda Isya' }
+      ];
+
+      let allPagesHtml = '';
+
+      sessions.forEach(sess => {
+        let tableRows = '';
+        appData.marhalahSantri.forEach((santri, idx) => {
+          let h=0, i=0, s=0, a=0;
+          Object.keys(appData.marhalahAttendance).forEach(k => {
+            if (k.startsWith(month) && k.endsWith(`_${sess.key}`)) {
+              const status = appData.marhalahAttendance[k][santri];
+              if (status === 'H') h++;
+              else if (status === 'I') i++;
+              else if (status === 'S') s++;
+              else if (status === 'A') a++;
+            }
+          });
+          const total = h + i + s + a;
+          tableRows += `
+            <tr>
+              <td style="text-align: center;">${idx + 1}</td>
+              <td>${santri}</td>
+              <td style="text-align: center;">${h}</td>
+              <td style="text-align: center;">${i}</td>
+              <td style="text-align: center;">${s}</td>
+              <td style="text-align: center;">${a}</td>
+              <td style="text-align: center; font-weight: bold;">${total}</td>
+            </tr>
+          `;
+        });
+
+        allPagesHtml += `
+          <div class="print-page">
+            <div class="print-header">
+              <h1>DAYAH TERPADU BUSTANUL ARIFIN 2</h1>
+              <h2>REKAPITULASI ABSENSI ${sess.title.toUpperCase()}</h2>
+              <p>Bener Meriah, Aceh | Periode Bulan: ${monthNameStr}</p>
+            </div>
+            <div class="print-meta">
+              <div>Sesi Ngaji: ${sess.title}</div>
+              <div>Pengajar: ${appData.waliKelas}</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">No</th>
+                  <th>Nama Santri</th>
+                  <th style="width: 50px;">H</th>
+                  <th style="width: 50px;">I</th>
+                  <th style="width: 50px;">S</th>
+                  <th style="width: 50px;">A</th>
+                  <th style="width: 70px;">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRows}
+              </tbody>
+            </table>
+            <div class="print-footer">
+              <div class="signature-box">
+                <p>Bener Meriah, ${now}</p>
+                <p>Pengajar / Wali Santri,</p>
+                <div class="signature-space"></div>
+                <p style="font-weight: bold; text-decoration: underline;">( ${appData.waliKelas} )</p>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      return allPagesHtml;
+    }
+
+    function printRekapMarhalahPDF() {
+      const area = document.getElementById('printArea');
+      area.innerHTML = generatePrintContentMarhalahAll();
+      window.print();
+    }
+
+
+    /* --- SEKOLAH LOGIC --- */
+    function setupSekolahUI() {
+      const nav = document.getElementById('navTabsContainer');
+      nav.innerHTML = `
+        <button class="nav-tab active" onclick="switchTab('viewSekolahAbsensi', this)">Absensi Sekolah</button>
+        <button class="nav-tab" onclick="switchTab('viewSekolahKelola', this)">Kelola Kelas & Siswa</button>
+        <button class="nav-tab" onclick="switchTab('viewRekapSekolah', this)">Rekap & Cetak PDF</button>
+      `;
+      switchTab('viewSekolahAbsensi', nav.children[0]);
+      populateSekolahDropdowns();
+      loadSekolahAttendance();
+      renderSekolahRekap();
+    }
+
+    function populateSekolahDropdowns() {
+      const kSel = document.getElementById('sekolahKelasSelect');
+      const mSel = document.getElementById('sekolahMapelSelect');
+      const targetK = document.getElementById('targetKelasSantri');
+      const rK = document.getElementById('rekapSekolahKelas');
+      const rM = document.getElementById('rekapSekolahMapel');
+
+      const kOpts = appData.sekolahKelas.map(k => `<option value="${k}">${k}</option>`).join('');
+      const mOpts = appData.sekolahMapel.map(m => `<option value="${m}">${m}</option>`).join('');
+
+      kSel.innerHTML = kOpts;
+      targetK.innerHTML = kOpts;
+      rK.innerHTML = kOpts;
+
+      mSel.innerHTML = mOpts;
+      rM.innerHTML = mOpts;
+
+      renderSantriSekolahList();
+    }
+
+    function loadSekolahAttendance() {
+      const kelas = document.getElementById('sekolahKelasSelect').value;
+      const mapel = document.getElementById('sekolahMapelSelect').value;
+      const date = document.getElementById('sekolahAttDate').value;
+      const key = `${kelas}_${mapel}_${date}`;
+
+      const saved = appData.sekolahAttendance[key] || {};
+      const tbody = document.getElementById('sekolahAttTableBody');
+      tbody.innerHTML = '';
+
+      const list = appData.sekolahSantri[kelas] || [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="2" style="text-align:center; color:var(--text-muted);">Belum ada siswa di ${kelas}. Silakan tambah melalui menu Kelola Kelas & Siswa.</td></tr>`;
+        return;
+      }
+
+      list.forEach((santri) => {
+        const val = saved[santri] || 'H';
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${santri}</td>
+          <td style="text-align: right;">
+            <div class="att-buttons">
+              <button class="att-btn H ${val==='H'?'active':''}" onclick="setAttStatus(this, 'H')">H</button>
+              <button class="att-btn I ${val==='I'?'active':''}" onclick="setAttStatus(this, 'I')">I</button>
+              <button class="att-btn S ${val==='S'?'active':''}" onclick="setAttStatus(this, 'S')">S</button>
+              <button class="att-btn A ${val==='A'?'active':''}" onclick="setAttStatus(this, 'A')">A</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function markAllSekolah(status) {
+      document.querySelectorAll('#sekolahAttTableBody tr').forEach(tr => {
+        const buttons = tr.querySelectorAll('.att-btn');
+        buttons.forEach(b => {
+          if (b.classList.contains(status)) {
+            b.classList.add('active');
+          } else {
+            b.classList.remove('active');
+          }
+        });
+      });
+    }
+
+    function saveSekolahAttendance() {
+      const kelas = document.getElementById('sekolahKelasSelect').value;
+      const mapel = document.getElementById('sekolahMapelSelect').value;
+      const date = document.getElementById('sekolahAttDate').value;
+      const key = `${kelas}_${mapel}_${date}`;
+
+      const record = {};
+      document.querySelectorAll('#sekolahAttTableBody tr').forEach(tr => {
+        const name = tr.cells[0]?.innerText;
+        if (name) {
+          const act = tr.querySelector('.att-btn.active');
+          record[name] = act ? act.innerText : 'H';
+        }
+      });
+
+      appData.sekolahAttendance[key] = record;
+      saveStorage();
+      alert('Absensi Sekolah Berhasil Disimpan!');
+      renderSekolahRekap();
+    }
+
+    function addKelasSekolah() {
+      const inp = document.getElementById('newKelasInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!appData.sekolahKelas.includes(val)) {
+        appData.sekolahKelas.push(val);
+        if (!appData.sekolahSantri[val]) appData.sekolahSantri[val] = [];
+        saveStorage();
+        inp.value = '';
+        populateSekolahDropdowns();
+        alert(`Kelas ${val} berhasil ditambahkan!`);
+      } else {
+        alert('Kelas sudah ada.');
+      }
+    }
+
+    function addMapelSekolah() {
+      const inp = document.getElementById('newMapelInput');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!appData.sekolahMapel.includes(val)) {
+        appData.sekolahMapel.push(val);
+        saveStorage();
+        inp.value = '';
+        populateSekolahDropdowns();
+        alert(`Mata Pelajaran ${val} berhasil ditambahkan!`);
+      } else {
+        alert('Mata pelajaran sudah ada.');
+      }
+    }
+
+    function renderSantriSekolahList() {
+      const targetK = document.getElementById('targetKelasSantri').value;
+      const tbody = document.getElementById('santriListSekolahBody');
+      tbody.innerHTML = '';
+
+      if (!targetK || !appData.sekolahSantri[targetK]) return;
+
+      appData.sekolahSantri[targetK].forEach((santri, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${santri}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="removeSantriSekolah('${targetK}', ${idx})">Hapus</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function addSantriSekolah() {
+      const targetK = document.getElementById('targetKelasSantri').value;
+      const inp = document.getElementById('newSantriNameSekolah');
+      const val = inp.value.trim();
+      if (!val || !targetK) return;
+
+      if (!appData.sekolahSantri[targetK]) appData.sekolahSantri[targetK] = [];
+      appData.sekolahSantri[targetK].push(val);
+      saveStorage();
+      inp.value = '';
+      renderSantriSekolahList();
+      loadSekolahAttendance();
+    }
+
+    function removeSantriSekolah(kelas, idx) {
+      if (confirm('Hapus siswa dari kelas ini?')) {
+        appData.sekolahSantri[kelas].splice(idx, 1);
+        saveStorage();
+        renderSantriSekolahList();
+        loadSekolahAttendance();
+      }
+    }
+
+    function renderSekolahRekap() {
+      const kelas = document.getElementById('rekapSekolahKelas').value;
+      const mapel = document.getElementById('rekapSekolahMapel').value;
+      const month = document.getElementById('rekapMonthSekolah').value;
+
+      if (!kelas || !mapel || !month) return;
+
+      const list = appData.sekolahSantri[kelas] || [];
+      let html = `<table style="width:100%; margin-top:10px;">
+        <thead>
+          <tr>
+            <th style="width: 40px; text-align:center;">No</th>
+            <th>Nama Siswa</th>
+            <th style="text-align:center; color:var(--success);">Hadir (H)</th>
+            <th style="text-align:center; color:var(--info);">Izin (I)</th>
+            <th style="text-align:center; color:var(--gold);">Sakit (S)</th>
+            <th style="text-align:center; color:var(--danger);">Alpa (A)</th>
+            <th style="text-align:center;">Total Pertemuan</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+      if (list.length === 0) {
+        html += `<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">Belum ada siswa terdaftar di ${kelas}.</td></tr>`;
+      } else {
+        list.forEach((santri, idx) => {
+          let h=0, i=0, s=0, a=0;
+          Object.keys(appData.sekolahAttendance).forEach(k => {
+            if (k.startsWith(`${kelas}_${mapel}_${month}`)) {
+              const status = appData.sekolahAttendance[k][santri];
+              if (status === 'H') h++;
+              else if (status === 'I') i++;
+              else if (status === 'S') s++;
+              else if (status === 'A') a++;
+            }
+          });
+          const total = h + i + s + a;
+
+          html += `<tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${santri}</td>
+            <td style="text-align:center; font-weight:bold;">${h}</td>
+            <td style="text-align:center;">${i}</td>
+            <td style="text-align:center;">${s}</td>
+            <td style="text-align:center;">${a}</td>
+            <td style="text-align:center; font-weight:bold;">${total}</td>
+          </tr>`;
+        });
+      }
+
+      html += `</tbody></table>`;
+      document.getElementById('rekapSekolahResult').innerHTML = html;
+    }
+
+    function generatePrintContentSekolah() {
+      const kelas = document.getElementById('rekapSekolahKelas').value;
+      const mapel = document.getElementById('rekapSekolahMapel').value;
+      const month = document.getElementById('rekapMonthSekolah').value;
+
+      const [year, mNum] = month.split('-');
+      const monthNamesIndo = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const monthNameStr = monthNamesIndo[parseInt(mNum, 10) - 1] + ' ' + year;
+      const now = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+
+      const list = appData.sekolahSantri[kelas] || [];
+      let tableRows = '';
+
+      if (list.length === 0) {
+        tableRows = `<tr><td colspan="7" style="text-align: center;">Tidak ada data siswa.</td></tr>`;
+      } else {
+        list.forEach((santri, idx) => {
+          let h=0, i=0, s=0, a=0;
+          Object.keys(appData.sekolahAttendance).forEach(k => {
+            if (k.startsWith(`${kelas}_${mapel}_${month}`)) {
+              const status = appData.sekolahAttendance[k][santri];
+              if (status === 'H') h++;
+              else if (status === 'I') i++;
+              else if (status === 'S') s++;
+              else if (status === 'A') a++;
+            }
+          });
+          const total = h + i + s + a;
+          tableRows += `
+            <tr>
+              <td style="text-align: center;">${idx + 1}</td>
+              <td>${santri}</td>
+              <td style="text-align: center;">${h}</td>
+              <td style="text-align: center;">${i}</td>
+              <td style="text-align: center;">${s}</td>
+              <td style="text-align: center;">${a}</td>
+              <td style="text-align: center; font-weight: bold;">${total}</td>
+            </tr>
+          `;
+        });
+      }
+
+      return `
+        <div class="print-page">
+          <div class="print-header">
+            <h1>DAYAH TERPADU BUSTANUL ARIFIN 2</h1>
+            <h2>REKAPITULASI ABSENSI SEKOLAH</h2>
+            <p>Bener Meriah, Aceh | Periode Bulan: ${monthNameStr}</p>
+          </div>
+          <div class="print-meta">
+            <div>Kelas: ${kelas} | Mata Pelajaran: ${mapel}</div>
+            <div>Guru Pengampu: ${appData.waliKelas}</div>
+          </div>
+          <table class="print-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;">No</th>
+                <th>Nama Siswa</th>
+                <th style="width: 50px;">H</th>
+                <th style="width: 50px;">I</th>
+                <th style="width: 50px;">S</th>
+                <th style="width: 50px;">A</th>
+                <th style="width: 70px;">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRows}
+            </tbody>
+          </table>
+          <div class="print-footer">
+            <div class="signature-box">
+              <p>Bener Meriah, ${now}</p>
+              <p>Guru Mata Pelajaran / Wali Kelas,</p>
+              <div class="signature-space"></div>
+              <p style="font-weight: bold; text-decoration: underline;">( ${appData.waliKelas} )</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function printRekapSekolahPDF() {
+      const area = document.getElementById('printArea');
+      area.innerHTML = generatePrintContentSekolah();
+      window.print();
+    }
+
+    /* --- CETAK PDF HARIAN / SESI TERTENTU --- */
+    function printCurrentSessionPDF(modeType) {
+      const area = document.getElementById('printArea');
+      const now = new Date().toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+      
+      if (modeType === 'marhalah') {
+        const date = document.getElementById('marhalahAttDate').value;
+        const sessionNames = {
+          shubuh: 'Halaqoh Shubuh',
+          pagi: 'Ngaji Pagi',
+          siang: 'Ngaji Siang',
+          maghrib: 'Ngaji Bakda Maghrib',
+          isya: 'Ngaji Bakda Isya'
+        };
+        const key = `${date}_${activeMarhalahSession}`;
+        const saved = appData.marhalahAttendance[key] || {};
+
+        let rows = '';
+        appData.marhalahSantri.forEach((santri, idx) => {
+          const st = saved[santri] || 'H';
+          rows += `<tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${santri}</td>
+            <td style="text-align:center; font-weight:bold;">${st}</td>
+          </tr>`;
+        });
+
+        area.innerHTML = `
+          <div class="print-page">
+            <div class="print-header">
+              <h1>DAYAH TERPADU BUSTANUL ARIFIN 2</h1>
+              <h2>ABSENSI HARIAN ${sessionNames[activeMarhalahSession].toUpperCase()}</h2>
+              <p>Bener Meriah, Aceh | Tanggal: ${date}</p>
+            </div>
+            <div class="print-meta">
+              <div>Sesi: ${sessionNames[activeMarhalahSession]}</div>
+              <div>Pengajar: ${appData.waliKelas}</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">No</th>
+                  <th>Nama Santri</th>
+                  <th style="width: 100px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="print-footer">
+              <div class="signature-box">
+                <p>Bener Meriah, ${now}</p>
+                <p>Pengajar / Wali Santri,</p>
+                <div class="signature-space"></div>
+                <p style="font-weight: bold; text-decoration: underline;">( ${appData.waliKelas} )</p>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        const kelas = document.getElementById('sekolahKelasSelect').value;
+        const mapel = document.getElementById('sekolahMapelSelect').value;
+        const date = document.getElementById('sekolahAttDate').value;
+        const key = `${kelas}_${mapel}_${date}`;
+        const saved = appData.sekolahAttendance[key] || {};
+        const list = appData.sekolahSantri[kelas] || [];
+
+        let rows = '';
+        list.forEach((santri, idx) => {
+          const st = saved[santri] || 'H';
+          rows += `<tr>
+            <td style="text-align:center;">${idx + 1}</td>
+            <td>${santri}</td>
+            <td style="text-align:center; font-weight:bold;">${st}</td>
+          </tr>`;
+        });
+
+        area.innerHTML = `
+          <div class="print-page">
+            <div class="print-header">
+              <h1>DAYAH TERPADU BUSTANUL ARIFIN 2</h1>
+              <h2>ABSENSI HARIAN SEKOLAH</h2>
+              <p>Bener Meriah, Aceh | Tanggal: ${date}</p>
+            </div>
+            <div class="print-meta">
+              <div>Kelas: ${kelas} | Mapel: ${mapel}</div>
+              <div>Guru: ${appData.waliKelas}</div>
+            </div>
+            <table class="print-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">No</th>
+                  <th>Nama Siswa</th>
+                  <th style="width: 100px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+            <div class="print-footer">
+              <div class="signature-box">
+                <p>Bener Meriah, ${now}</p>
+                <p>Guru Mata Pelajaran,</p>
+                <div class="signature-space"></div>
+                <p style="font-weight: bold; text-decoration: underline;">( ${appData.waliKelas} )</p>
+              </div>
+            </div>
+          </div>`;
+      }
+      window.print();
+    }
+
+    /* --- INTEGRASI KIRIM KE GOOGLE DRIVE SEBAGAI PDF (LANDSCAPE via jsPDF) --- */
+    async function uploadPDFToGoogleDrive(type) {
+      const area = document.getElementById('printArea');
+      
+      if (type === 'marhalah') {
+        area.innerHTML = generatePrintContentMarhalahAll();
+      } else {
+        area.innerHTML = generatePrintContentSekolah();
+      }
+
+      alert("Mempersiapkan dokumen PDF gabungan landscape untuk dikirim ke Google Drive...");
+
+      try {
+        const pages = area.querySelectorAll('.print-page');
+        const { jsPDF } = window.jspdf;
+        // Parameter 'l' diatur agar orientasi jsPDF menjadi landscape dengan ukuran A4
+        const pdf = new jsPDF('l', 'mm', 'a4');
+        const imgWidth = 297; // Lebar standar A4 landscape dalam mm
+        const pageHeight = 210; // Tinggi standar A4 landscape dalam mm
+
+        for (let i = 0; i < pages.length; i++) {
+          const canvas = await html2canvas(pages[i], { scale: 2 });
+          const imgData = canvas.toDataURL('image/png');
+          const imgHeight = (canvas.height * imgWidth) / canvas.width;
+          let heightLeft = imgHeight;
+          let position = 0;
+
+          if (i > 0) {
+            pdf.addPage();
+          }
+
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+
+          while (heightLeft >= 0) {
+            position = heightLeft - imgHeight;
+            pdf.addPage();
+            pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+            heightLeft -= pageHeight;
+          }
+        }
+
+        const pdfBlob = pdf.output('blob');
+        const pdfUrl = URL.createObjectURL(pdfBlob);
+        const fileName = `Rekap_Absensi_Gabungan_Landscape_${type}_${new Date().toISOString().slice(0,10)}.pdf`;
+
+        const downloadLink = document.createElement('a');
+        downloadLink.href = pdfUrl;
+        downloadLink.download = fileName;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+
+        setTimeout(() => {
+          if (confirm("File PDF Landscape berhasil dibuat dan diunduh ke perangkat Anda!\n\nApakah Anda ingin membuka Google Drive sekarang untuk mengunggah file PDF tersebut?")) {
+            window.open('https://drive.google.com/', '_blank');
+          }
+        }, 500);
+
+      } catch (error) {
+        console.error(error);
+        alert("Terjadi kesalahan saat mengonversi laporan gabungan ke PDF.");
+      }
+    }
+
+    /* --- COMMON NAVIGATION & PRINT --- */
+    function switchTab(viewId, btn) {
+      document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+      document.getElementById(viewId).style.display = 'block';
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+      }
+    }
+  </script>
+</body>
+</html>
